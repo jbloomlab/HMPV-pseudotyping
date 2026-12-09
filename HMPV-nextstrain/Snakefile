@@ -1,0 +1,58 @@
+# Description:
+# Main snakemake file that contains the rules, the output files, and
+# configures the order of rule execution.
+
+# Author:
+# Caleb Carr
+
+# Imports
+import os
+from snakemake.utils import min_version
+min_version("7.25.4")
+
+# Initialize config file global variable
+configfile: "Configure/config.yml"
+
+
+# Rules included from Rules/ directory. Each rule file includes common.smk
+# itself (GENES, gene_cfg(), wildcard constraints), so the order here is free.
+include: "Rules/common.smk"
+include: "Rules/download_and_process_accessions.smk"
+include: "Rules/extract_ORFs.smk"
+include: "Rules/align_sequences.smk"
+include: "Rules/lineages.smk"
+include: "Rules/augur_processing.smk"
+# include: "Rules/calculate_sequence_variation.smk"
+
+# Output files
+rule all:
+    """
+    This rule controls all the output files expected from the workflow.
+    """
+    input:
+        expand("Results/{gene}/nucleotide.fasta", gene=GENES),
+        # Translation / ORF validation report
+        expand("Results/{gene}/ORF_sequences/translation_report.tsv", gene=GENES),
+        # Metadata validation report
+        expand("Results/{gene}/metadata_validation.txt", gene=GENES),
+        # Alignment
+        expand("Results/{gene}/Alignments/codon_ungapped.fasta", gene=GENES),
+        expand("Results/{gene}/Alignments/protein_ungapped.fasta", gene=GENES),
+        # Lineage (A/B) assignment of every sequence
+        ["Results/lineage_assignments.tsv"] if config["lineages"]["enabled"] else [],
+        # Auspice
+        expand("auspice/{gene}.json", gene=GENES),
+        # # Natural variation
+        # expand("Results/{gene}/Alignments/{gene}_natural_variation.csv", gene=GENES)
+
+
+# Make DAG of rule execution
+rule make_DAG:
+    """
+    This rule produces a DAG graph of rule execution order.
+    """
+    shell:
+        """
+        mkdir -p Results/DAG/
+        snakemake --rulegraph | dot -Tpdf > Results/DAG/dag.pdf
+        """

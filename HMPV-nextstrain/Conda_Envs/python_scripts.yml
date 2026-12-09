@@ -1,0 +1,12 @@
+# Python scripts in Scripts/ (download/extract, header editing, verification,
+# codon alignment, gap stripping, root/outgroup removal, colors, ...).
+name: hmpv_python_scripts
+channels:
+  - conda-forge
+  - bioconda
+
+dependencies:
+  - python=3.12
+  - biopython=1.88
+  - pandas=2.3              # <3: the scripts were not written for pandas 3 behaviour
+  - numpy

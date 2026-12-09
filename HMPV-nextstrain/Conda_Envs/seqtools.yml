@@ -1,0 +1,8 @@
+# Sequence tools: MAFFT (alignment).
+name: hmpv_seqtools
+channels:
+  - conda-forge
+  - bioconda
+
+dependencies:
+  - mafft

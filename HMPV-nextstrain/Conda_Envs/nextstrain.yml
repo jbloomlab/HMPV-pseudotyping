@@ -1,0 +1,11 @@
+# Everything that calls `augur` (tree, refine, traits, ancestral, translate,
+# export). The augur package already depends on treetime and mafft; iqtree is
+# listed explicitly because `augur tree` shells out to it.
+name: hmpv_nextstrain
+channels:
+  - conda-forge
+  - bioconda
+
+dependencies:
+  - augur=34.3.0
+  - iqtree=3.1.4

@@ -1,0 +1,111 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+description: Configuration of the HMPV Nextstrain workflow (validated when the workflow starts)
+type: object
+properties:
+  accession_list: {type: string, minLength: 1}
+  country_regions: {type: string, minLength: 1}
+  seed: {type: integer, minimum: 0}
+  mafft_threads: {type: integer, minimum: 1}
+  ncbi:
+    type: object
+    properties:
+      email: {type: string}
+    additionalProperties: false
+  lineages:
+    type: object
+    properties:
+      enabled: {type: boolean}
+      min_margin: {type: number, exclusiveMinimum: 0, exclusiveMaximum: 1}
+      min_overlap: {type: integer, minimum: 1}
+      definitions:
+        type: object
+        minProperties: 2
+        propertyNames:
+          pattern: "^[A-Za-z0-9]+$"
+        additionalProperties:
+          type: object
+          properties:
+            anchors:
+              type: array
+              items: {type: string, pattern: "^[A-Z]{1,2}_?[0-9]+$"}   # unversioned accessions
+              minItems: 1
+          required: [anchors]
+          additionalProperties: false
+    required: [enabled, min_margin, min_overlap, definitions]
+    additionalProperties: false
+  trait_columns:
+    type: array
+    items: {type: string, minLength: 1}
+    minItems: 1
+  auspice:
+    type: object
+    properties:
+      config: {type: string}
+      color_schemes: {type: string}
+      color_orderings: {type: string}
+      lat_longs: {type: string}
+    required: [config, color_schemes, color_orderings, lat_longs]
+    additionalProperties: false
+  gene_defaults:
+    type: object            # a YAML anchor merged into each gene; checked through `genes`
+  genes:
+    type: object
+    minProperties: 1
+    propertyNames:
+      pattern: "^[A-Za-z0-9-]+(_[A-Za-z0-9]+)*$"
+    additionalProperties:
+      $ref: "#/$defs/gene"
+required: [accession_list, country_regions, seed, mafft_threads, lineages, trait_columns, auspice, genes]
+additionalProperties: false
+
+$defs:
+  gene:
+    type: object
+    properties:
+      reference_genbank: {type: string, minLength: 1}
+      reference_accession:
+        type: string
+        pattern: "^[A-Z]{1,2}_?[0-9]+$"          # unversioned, e.g. NC_039199
+      reference_gene_label: {type: string, minLength: 1}
+      outgroup:
+        type: string
+        pattern: "^[A-Za-z0-9_]+_([0-9]{4}|XXXX)-([0-9]{2}|XX)-([0-9]{2}|XX)$"   # <accession>_<date>
+      min_seq_length: {type: integer, minimum: 1}
+      max_seq_length: {type: integer, minimum: 1}
+      max_frac_N: {type: number, minimum: 0, maximum: 1}
+      clock_rate: {type: [number, "null"], exclusiveMinimum: 0}
+      lineage_overrides:
+        type: object
+        additionalProperties:
+          type: object
+          properties:
+            reference_accession: {type: string, pattern: "^[A-Z]{1,2}_?[0-9]+$"}
+            clock_rate: {type: [number, "null"], exclusiveMinimum: 0}
+            orf_min_size: {type: integer, minimum: 3}
+          additionalProperties: false
+      exclude_accessions:
+        type: array
+        items: {type: string}
+      gene_names:
+        type: array
+        items: {type: string, minLength: 1}
+        minItems: 1
+      orf_min_size: {type: integer, minimum: 3}
+      keep_ids: {type: string, minLength: 1}
+      auspice_title: {type: string, minLength: 1}
+      auspice_description: {type: string, minLength: 1}
+    required:
+      - reference_genbank
+      - reference_accession
+      - reference_gene_label
+      - outgroup
+      - min_seq_length
+      - max_seq_length
+      - max_frac_N
+      - exclude_accessions
+      - gene_names
+      - orf_min_size
+      - keep_ids
+      - auspice_title
+      - auspice_description
+    additionalProperties: false

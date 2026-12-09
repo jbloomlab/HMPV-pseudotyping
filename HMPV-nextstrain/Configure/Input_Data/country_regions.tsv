@@ -1,0 +1,215 @@
+# country<TAB>region. Matched case-insensitively against the text before ':' in /geo_loc_name.
+# Unmapped countries are listed at the end of the extract step so they can be added here.
+Israel	Asia
+Palestine	Asia
+Lebanon	Asia
+Jordan	Asia
+Syria	Asia
+Georgia	Asia
+Iraq	Asia
+Armenia	Asia
+Saudi Arabia	Asia
+Kuwait	Asia
+Yemen	Asia
+Bahrain	Asia
+Qatar	Asia
+Iran	Asia
+United Arab Emirates	Asia
+Oman	Asia
+Uzbekistan	Asia
+Afghanistan	Asia
+Kazakhstan	Asia
+Pakistan	Asia
+Tajikistan	Asia
+Maldives	Asia
+Kyrgyzstan	Asia
+India	Asia
+Sri Lanka	Asia
+Nepal	Asia
+Asia	Asia
+Bangladesh	Asia
+Myanmar	Asia
+Thailand	Asia
+Malaysia	Asia
+Mongolia	Asia
+Laos	Asia
+Singapore	Asia
+China	Asia
+Cambodia	Asia
+Vietnam	Asia
+Hong Kong	Asia
+Indonesia	Asia
+Brunei	Asia
+Taiwan	Asia
+Philippines	Asia
+Timor-Leste	Asia
+South Korea	Asia
+Japan	Asia
+French Polynesia	Oceania
+Palau	Oceania
+Australia	Oceania
+Papua New Guinea	Oceania
+Oceania	Oceania
+Micronesia	Oceania
+Solomon Islands	Oceania
+Vanuatu	Oceania
+Marshall Islands	Oceania
+New Zealand	Oceania
+Kiribati	Oceania
+Fiji	Oceania
+Cabo Verde	Africa
+Gambia	Africa
+Guinea-Bissau	Africa
+Senegal	Africa
+Sierra Leone	Africa
+Guinea	Africa
+Liberia	Africa
+Mauritania	Africa
+Côte d'Ivoire	Africa
+Morocco	Africa
+Mali	Africa
+Burkina Faso	Africa
+Ghana	Africa
+Togo	Africa
+Benin	Africa
+Algeria	Africa
+Sao Tome and Principe	Africa
+Nigeria	Africa
+Tunisia	Africa
+Niger	Africa
+Equatorial Guinea	Africa
+Gabon	Africa
+Cameroon	Africa
+Republic of the Congo	Africa
+Libya	Africa
+Namibia	Africa
+Angola	Africa
+Chad	Africa
+Central African Republic	Africa
+Democratic Republic of the Congo	Africa
+Africa	Africa
+Botswana	Africa
+South Africa	Africa
+Zambia	Africa
+Lesotho	Africa
+Sudan	Africa
+South Sudan	Africa
+Zimbabwe	Africa
+Burundi	Africa
+Rwanda	Africa
+Egypt	Africa
+Eswatini	Africa
+Uganda	Africa
+Malawi	Africa
+Mozambique	Africa
+Tanzania	Africa
+Kenya	Africa
+Ethiopia	Africa
+Djibouti	Africa
+Union of the Comoros	Africa
+Madagascar	Africa
+Somalia	Africa
+Seychelles	Africa
+Mauritius	Africa
+Iceland	Europe
+Portugal	Europe
+Ireland	Europe
+Spain	Europe
+United Kingdom	Europe
+Andorra	Europe
+France	Europe
+Belgium	Europe
+Netherlands	Europe
+Luxembourg	Europe
+Monaco	Europe
+Switzerland	Europe
+Norway	Europe
+Denmark	Europe
+Liechtenstein	Europe
+Germany	Europe
+Europe	Europe
+Italy	Europe
+Malta	Europe
+Slovenia	Europe
+Sweden	Europe
+Austria	Europe
+Croatia	Europe
+Czech Republic	Europe
+Bosnia and Herzegovina	Europe
+Poland	Europe
+Slovakia	Europe
+Montenegro	Europe
+Albania	Europe
+Hungary	Europe
+Serbia	Europe
+Kosovo	Europe
+North Macedonia	Europe
+Greece	Europe
+Lithuania	Europe
+Romania	Europe
+Bulgaria	Europe
+Latvia	Europe
+Estonia	Europe
+Finland	Europe
+Belarus	Europe
+Moldova	Europe
+Ukraine	Europe
+Cyprus	Europe
+Turkey	Europe
+Azerbaijan	Europe
+Russia	Europe
+Argentina	South America
+Uruguay	South America
+Chile	South America
+Paraguay	South America
+Bolivia	South America
+South America	South America
+Brazil	South America
+Peru	South America
+Ecuador	South America
+Colombia	South America
+Suriname	South America
+Guyana	South America
+Venezuela	South America
+Trinidad and Tobago	South America
+Bonaire	South America
+Curacao	South America
+Aruba	South America
+Panama	North America
+Costa Rica	North America
+Grenada	North America
+Nicaragua	North America
+Saint Vincent and the Grenadines	North America
+Barbados	North America
+El Salvador	North America
+Saint Lucia	North America
+Honduras	North America
+Dominica	North America
+Guatemala	North America
+Guadeloupe	North America
+Belize	North America
+Antigua and Barbuda	North America
+Saint Kitts and Nevis	North America
+Saint Barthélemy	North America
+Sint Maarten	North America
+Saint Martin	North America
+Jamaica	North America
+Dominican Republic	North America
+Haiti	North America
+Mexico	North America
+Cuba	North America
+Bahamas	North America
+North America	North America
+Bermuda	North America
+USA	North America
+Canada	North America
+Cote d'Ivoire	Africa
+Viet Nam	Asia
+Czechia	Europe
+Macedonia	Europe
+Swaziland	Africa
+Cape Verde	Africa
+Saint Barthelemy	North America
+Curaçao	South America
+Türkiye	Europe
+Réunion	Africa

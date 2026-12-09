@@ -1,0 +1,15 @@
+# OPTIONAL, not used by any rule: interactive exploration and future
+# de-duplication (cd-hit). Kept from the old combined environment.yml.
+name: hmpv_analysis
+channels:
+  - conda-forge
+  - bioconda
+
+dependencies:
+  - python=3.12
+  - biopython=1.88
+  - pandas=2.3
+  - jupyterlab
+  - seaborn
+  - baltic
+  - cd-hit

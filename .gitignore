@@ -1,0 +1,9 @@
+.*
+_*
+*.out
+
+!.github
+!.gitignore
+!.gitmodules
+
+HMPV-nextstrain/Results/*

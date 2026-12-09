@@ -1,0 +1,42 @@
+{
+  "title": "",
+  "maintainers": [
+    {
+      "name": "the Bloom lab",
+      "url": "https://jbloomlab.org/"
+    }
+  ],
+  "colorings": [
+    {
+      "key": "gt",
+      "title": "Genotype",
+      "type": "categorical"
+    },
+    {
+      "key": "country",
+      "title": "Country",
+      "type": "categorical"
+    },
+    {
+      "key": "date",
+      "title": "Date",
+      "type": "temporal"
+    }
+  ],
+  "geo_resolutions": [
+    "country"
+  ],
+  "panels": [
+     "tree",
+     "entropy"
+  ],
+  "display_defaults": {
+    "map_triplicate": true,
+    "distance_measure": "div",
+    "color_by" : "family",
+    "transmission_lines": false
+  },
+  "metadata_columns": [
+    "date"
+  ]
+}

@@ -1,0 +1,16 @@
+# Driver environment: what you `conda activate` to RUN the workflow and view
+# results. It is NOT used by individual rules (those use envs/*.yml via
+# `snakemake --use-conda`).
+#
+#   conda env create -f environment.yml
+#   conda activate hmpv_workflow
+#   snakemake --use-conda -c4 --resources ncbi_api=1
+name: hmpv_workflow
+channels:
+  - conda-forge
+  - bioconda
+
+dependencies:
+  - python=3.12
+  - snakemake=9.27.1        # keep in step with snakemake-minimal in envs/python_scripts.yml
+  - graphviz                # `snakemake --rulegraph | dot -Tpdf > dag.pdf`

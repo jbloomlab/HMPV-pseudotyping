@@ -1,0 +1,176 @@
+##############################################################################
+# HMPV Nextstrain workflow configuration
+#
+# Layout:
+#   1. Shared inputs   - used by every gene
+#   2. gene_defaults   - settings shared by all genes (a YAML anchor)
+#   3. genes           - one block per gene; each inherits gene_defaults
+#                        (`<<: *gene_defaults`) and only lists what differs
+#
+# To add a gene, copy a block under `genes:`. The rules, `rule all` and
+# wildcard constraints are generated from the keys of `genes`.
+##############################################################################
+
+# ---------------------------- 1. Shared inputs ------------------------------
+
+# One accession per line (versioned accessions keep downloads reproducible)
+accession_list: Configure/Input_Data/all_HMPV_accessions_120726.txt
+
+# country<TAB>region table used to fill the `region` metadata column
+country_regions: Configure/Input_Data/country_regions.tsv
+
+# NCBI Entrez. Set the API key in the environment (NCBI_API_KEY); it raises the
+# rate limit from 3 to 10 requests/second. Never put the key in this file.
+ncbi:
+  email: ""            # or set NCBI_EMAIL in the environment
+
+# Random seed for IQ-TREE and TreeTime so repeated runs give identical results.
+# (Unseeded IQ-TREE runs on the same alignment produce different trees.)
+seed: 1
+
+# Threads for MAFFT. Keep at 1 for reproducible alignments: with more than one
+# thread MAFFT can return a different alignment from run to run on identical input.
+mafft_threads: 1
+
+# HMPV lineages A and B. Every sequence is assigned to a lineage by its identity to the anchor
+# sequences below (all genes are used together; the most decisive gene wins). Then
+#   * the combined trees get a "Lineage" colouring, and
+#   * a separate dataset is built for every gene and lineage (HMPV_F_A, HMPV_F_B, HMPV_G_A,
+#     HMPV_G_B) with its own alignment, tree and Auspice file.
+# A lineage dataset uses the lineage's reference (the first anchor unless a gene overrides it,
+# see lineage_overrides below) and, as outgroup, the reference of the next lineage.
+# Set enabled: false for the combined trees only.
+lineages:
+  enabled: true
+  min_margin: 0.02       # smallest identity difference between the best and second-best lineage
+  min_overlap: 150       # smallest number of compared nucleotides
+  definitions:
+    A:
+      anchors: [NC_039199]   # RefSeq isolate 00-1 (assigned to A by its identity to A-labelled records)
+    B:
+      anchors: [MZ221204]    # a B2 complete genome
+
+# Metadata columns reconstructed on the tree by `augur traits` (also checked by
+# validate_metadata.py). `region` is filled from country_regions.tsv.
+trait_columns:
+  - region
+
+# Auspice / Nextstrain inputs shared by all genes
+auspice:
+  config: Configure/Input_Data/auspice_config.json
+  color_schemes: Configure/Input_Data/color_schemes.tsv
+  color_orderings: Configure/Input_Data/color_orderings.tsv
+  lat_longs: Configure/Input_Data/lat_longs.tsv
+
+# --------------------------- 2. Per-gene defaults ---------------------------
+
+gene_defaults: &gene_defaults
+  # Reference used for gap stripping and for the Auspice reference sequence
+  reference_genbank: Configure/Input_Data/HMPV_reference_NC_039199.gb
+  reference_accession: NC_039199      # unversioned accession of the reference
+
+  # Outgroup used to root the tree (tip name = <accession>_<collection date>).
+  # The reference and outgroup accessions are always extracted and skip the
+  # ambiguity/length filters; the pipeline fails early if either is missing.
+  outgroup: NC_039231_XXXX-XX-XX      # avian metapneumovirus
+
+  # Filters applied to the extracted CDS (nucleotides)
+  min_seq_length: 1
+  max_seq_length: 15000
+  max_frac_N: 0                    # max fraction of non-ACGT characters
+
+  # Molecular clock rate in substitutions/site/year passed to `augur refine --clock-rate`.
+  # null = let TreeTime estimate it. Set a value for a gene whose data have too little
+  # temporal signal; TreeTime then fails with "rate estimate is negative" (F is conserved,
+  # so this can happen). Use a literature value or the rate estimated on the full dataset.
+  clock_rate: null
+
+  # Accessions to drop entirely (they are listed in the rejected TSV)
+  exclude_accessions:
+  # outliers / non human metapneumoviruses
+    - EF051124
+    - PX608643
+    - KF364615
+    - KC915036
+    - OR365552
+    - OR365551
+    - MW821345
+    - OM256458
+    - OM179883
+    - DQ009484
+    - FJ977568
+    - PP662686
+    - MN175565
+    - MK491499
+    - MW897325
+    - MK177106
+    - MK177093
+    - MK177094
+    - MK177085
+    - KC731518
+    - MK177107
+    - PX608650
+    - MK177098
+    - MK177095
+    - MK177105
+    - MK177090
+    - PX608649
+    - PX608637
+    - PX608639
+    - MK177081
+
+# -------------------------------- 3. Genes ----------------------------------
+
+genes:
+
+  HMPV-pseudotyping_F:
+    <<: *gene_defaults
+    # CDS /gene or /product labels to extract. Matching is EXACT after ignoring
+    # case and treating '-', '_' and spaces as the same, so "fusion-protein" ==
+    # "Fusion protein". Single letters are safe now (no substring matching).
+    gene_names:
+      - F
+      - D1Y22_GP4
+      - FUSION
+      - FUSION-GLYCOPROTEIN
+      - FUSION-PROTEIN
+      - FUSION-PROTEIN-PREPROPOLYPEPTIDE
+      - F-PROTEIN
+    # /gene label of this gene's CDS in reference_genbank
+    # (previously "first entry of Gene_groupings", now explicit)
+    reference_gene_label: F
+    # Minimum ORF size for getorf in nucleotides (1500 nt = 500 aa)
+    orf_min_size: 1500
+    keep_ids: Configure/Input_Data/F_keep_ids.txt
+    auspice_title: Diversity of human metapneumovirus fusion protein (F)
+    auspice_description: Configure/Input_Data/F_description.md
+
+  HMPV-pseudotyping_G:
+    <<: *gene_defaults
+    gene_names:
+      - G
+      - D1Y46_gp8
+      - GLYCOPROTEIN
+      - ATTACHMENT-PROTEIN
+      - ATTACHMENT-GLYCOPROTEIN
+      - ATTACHMENT-MEMBRANE-GLYCOPROTEIN
+      - G-PROTEIN
+    reference_gene_label: G
+    orf_min_size: 600                 # 600 nt = 200 aa
+    keep_ids: Configure/Input_Data/G_keep_ids.txt
+    auspice_title: Diversity of human metapneumovirus receptor binding protein (G)
+    auspice_description: Configure/Input_Data/G_description.md
+    # Settings that differ for a lineage dataset (HMPV_G_A, HMPV_G_B). G varies a lot in length,
+    # and stripping the alignment to the reference discards every column the reference lacks.
+    # In a test on 294 sequences the lineage references below lose 4% (A) and 6% (B) of the
+    # alignment columns, against 21% and 9% for the anchors. Other keys allowed here:
+    # clock_rate, orf_min_size.
+    lineage_overrides:
+      A:
+        reference_accession: PV796988
+      B:
+        reference_accession: OL794466
+    orf_min_size: 600                 # 600 nt = 200 aa
+    keep_ids: Configure/Input_Data/G_keep_ids.txt
+    auspice_title: Diversity of human metapneumovirus receptor binding protein (G)
+    auspice_description: Configure/Input_Data/G_description.md
