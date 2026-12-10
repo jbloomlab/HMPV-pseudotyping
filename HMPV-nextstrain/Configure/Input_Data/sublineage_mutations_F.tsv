@@ -1,0 +1,23 @@
+clade	nucleotide or F amino acid sequence	mutation type	mutations
+A1	nuc	unique	C831G
+A1	nuc	homoplasies	C34T, A78G, T148C, A150G, G156A, A245G, T265C, G393A, G687A, G783A, G816A, C870T, T876C, G924A, A1038G, C1089T, A1158G, T1275C, A1528G
+A1	HMPV-pseudotyping_F	homoplasies	K82R, I510V
+A2.1	nuc	homoplasies	C108T, G181T, A306G, C696T, T1224C, G1345A, C1464T
+A2.1	nuc	reversionsToRoot	G1345A
+A2.1	HMPV-pseudotyping_F	homoplasies	A61S, V449I
+A2.1	HMPV-pseudotyping_F	reversionsToRoot	V449I
+A2.2	nuc	unique	T1128C, C1185T
+A2.2	nuc	homoplasies	C423T
+A2.2	nuc	reversionsToRoot	C1185T
+A2.2.1	nuc	homoplasies	C432T, A489G, T1134C, T1149C, G1395A, A1528G, A1611G
+A2.2.1	nuc	reversionsToRoot	G1395A
+A2.2.1	HMPV-pseudotyping_F	homoplasies	I510V
+A2.2.2	nuc	homoplasies	A264G, G288A, A357G, C690T, A1365G, T1599C
+A2.2.2	nuc	reversionsToRoot	C690T, T1599C
+B1	nuc	unique	A427C, A462T
+B1	nuc	homoplasies	T45C, A60G, T84C, T126C, C135T, T144C, C222A, C232T, A237G, A279G, C339T, A399G, C411T, C432T, A468G, A536G, G816A, T876C, T888C, A891G, C1110A, C1155T, C1207T, G1293A, T1392C, T1605C
+B1	HMPV-pseudotyping_F	unique	K143Q
+B1	HMPV-pseudotyping_F	homoplasies	K179R
+B2	nuc	unique	C1197A
+B2	nuc	homoplasies	C21T, C51T, G63A, G72A, G99A, G276A, A306G, C330T, T435C, A438G, G486A, A489G, T600C, G729A, G735A, A753G, C775T, A886G, A1164T, C1233T, T1242C, G1413A, A1443G, G1492A, G1545A, C1590T, A1611G
+B2	HMPV-pseudotyping_F	homoplasies	N296D, V498I

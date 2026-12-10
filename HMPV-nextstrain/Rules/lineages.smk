@@ -3,11 +3,6 @@
 # Lineage datasets (HMPV_F_A, HMPV_G_B, ...) are generated in common.smk and run through the
 # SAME rules as the genes. The only new rules are the ones below, which produce their inputs.
 
-# Author:
-# Caleb Carr
-
-include: "common.smk"
-
 GENBANK_RECORDS_FILE = "Results/Downloads/genbank_records.gb.gz"
 
 
@@ -106,81 +101,3 @@ rule extract_reference_record:
         "--genbank {input.genbank} "
         "--accession {params.accession} "
         "--output {output.record} &> {log}"
-
-
-rule add_lineage_column:
-    """
-    This rule writes a copy of a gene's metadata with a `lineage` column. The original
-    metadata file is left untouched, so tree building and dating are unaffected; only the
-    Auspice export reads the copy, to colour the combined tree by lineage.
-    """
-    input:
-        metadata = "Results/{gene}/metadata.tsv",
-        assignments = "Results/lineage_assignments.tsv",
-        script = script_path("add_lineage_column.py"),
-    output:
-        metadata = "Results/{gene}/metadata_lineage.tsv",
-    wildcard_constraints:
-        gene = BASE_GENE_REGEX,
-    conda:
-        "../Conda_Envs/python_scripts.yml",
-    log:
-        "Results/Logs/{gene}/add_lineage_column.txt",
-    shell:
-        "python {input.script} "
-        "--metadata {input.metadata} "
-        "--assignments {input.assignments} "
-        "--output {output.metadata} &> {log}"
-
-
-rule lineage_colors:
-    """
-    This rule appends colours for the lineage trait to the gene's colors file, taking the
-    colours from the same colour schemes file used for the other traits.
-    """
-    input:
-        colors = "Results/{gene}/Trees/colors.tsv",
-        color_schemes = config["auspice"]["color_schemes"],
-        metadata = "Results/{gene}/metadata_lineage.tsv",
-        script = script_path("assign_colors.py"),
-    output:
-        ordering = "Results/{gene}/Trees/lineage_color_ordering.tsv",
-        lineage_colors = "Results/{gene}/Trees/colors_lineage_only.tsv",
-        colors = "Results/{gene}/Trees/colors_with_lineage.tsv",
-    wildcard_constraints:
-        gene = BASE_GENE_REGEX,
-    params:
-        lineages = " ".join(LINEAGES),
-    conda:
-        "../Conda_Envs/python_scripts.yml",
-    log:
-        "Results/Logs/{gene}/lineage_colors.txt",
-    shell:
-        "printf 'lineage\\t%s\\n' {params.lineages} > {output.ordering} && "
-        "python {input.script} "
-        "--ordering {output.ordering} "
-        "--color-schemes {input.color_schemes} "
-        "--metadata {input.metadata} "
-        "--output {output.lineage_colors} &> {log} && "
-        "cat {input.colors} {output.lineage_colors} > {output.colors}"
-
-
-rule auspice_config_lineage:
-    """
-    This rule adds a `lineage` coloring to a copy of the Auspice configuration, for the combined
-    trees. A copy is used because `augur export --color-by-metadata` would make Augur ignore the
-    colorings of the original configuration.
-    """
-    input:
-        auspice_config = config["auspice"]["config"],
-        script = script_path("add_lineage_coloring.py"),
-    output:
-        auspice_config = "Results/auspice_config_lineage.json",
-    conda:
-        "../Conda_Envs/python_scripts.yml",
-    log:
-        "Results/Logs/auspice_config_lineage.txt",
-    shell:
-        "python {input.script} "
-        "--config {input.auspice_config} "
-        "--output {output.auspice_config} &> {log}"

@@ -50,6 +50,45 @@ lineages:
     B:
       anchors: [MZ221204]    # a B2 complete genome
 
+# Sub-lineage labels (A1, A2.1, A2.2.1, A2.2.2, B1, B2). Each sequence is scored against the clade
+# mutations you supply (one table per gene: Input_Data/sublineage_mutations_F.tsv shows the format)
+# and gets the best-matching label, or "unclassified". Needs lineages.enabled.
+#   * `labels` are the labels that are reported; a clade that only is a parent (A2.2) is not.
+#   * `parents`: a child clade also carries its parent's mutations (A2.2.1 and A2.2.2 carry A2.2's).
+#   * A sequence is only given labels of its own lineage (A or B).
+#   * A sequence takes its label from the first gene in `gene_priority` that classifies it, so G
+#     can label the F sequence of the same genome, and sequences with only F use F's table.
+#   * `datasets`: one entry per alignment that has a mutation table. The positions are numbered
+#     against `reference_accession`, which must be the dataset's own reference (the workflow
+#     stops if it is not). A dataset is a gene (HMPV_F, numbered against genes.HMPV_F.reference_accession)
+#     or a lineage dataset (HMPV_G_A, HMPV_G_B, numbered against that lineage's reference).
+#   * Scores: share of a clade's sites that carry its allele (sites with gaps or N are not counted).
+sublineages:
+  enabled: true
+  labels: [A1, A2.1, A2.2.1, A2.2.2, B1, B2]
+  parents:
+    A2.2.1: A2.2
+    A2.2.2: A2.2
+  gene_priority: [HMPV-pseudotyping_G, HMPV-pseudotyping_F]
+  min_score: 0.6         # a sequence must carry at least this share of the best clade's alleles
+  min_margin: 0.1        # and beat the next clade by at least this much
+  min_coverage: 0.5      # and have at least this share of the clade's sites unambiguous
+  datasets:
+    HMPV-pseudotyping_F:
+      mutations: Configure/Input_Data/sublineage_mutations_F.tsv
+      reference_accession: NC_039199
+    # G is not ready yet. When it is, copy Input_Data/sublineage_mutations_G.template.tsv to
+    # Configure/Input_Data/, fill it in and uncomment ONE of these (see the template for which):
+    # HMPV_G:                       # one table for all G sequences, numbered against genes.HMPV_G.reference_accession
+    #   mutations: Configure/Input_Data/sublineage_mutations_G.tsv
+    #   reference_accession: NC_039199
+    # HMPV_G_A:                     # or one table per lineage, numbered against that lineage's reference
+    #   mutations: Configure/Input_Data/sublineage_mutations_G_A.tsv
+    #   reference_accession: PV796988
+    # HMPV_G_B:
+    #   mutations: Configure/Input_Data/sublineage_mutations_G_B.tsv
+    #   reference_accession: OL794466
+
 # Metadata columns reconstructed on the tree by `augur traits` (also checked by
 # validate_metadata.py). `region` is filled from country_regions.tsv.
 trait_columns:

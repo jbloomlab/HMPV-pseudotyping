@@ -1,0 +1,40 @@
+# TEMPLATE for the G clade mutations. Same format as sublineage_mutations_F.tsv. It is not read by the
+# workflow until a copy is filled in, saved as Configure/Input_Data/sublineage_mutations_G*.tsv and listed
+# under sublineages.datasets in config.yml (see the commented HMPV_G entries there).
+#
+# Columns, separated by TABS (the first non-comment line below is the header):
+#   clade      A1, A2.1, A2.2 (parent), A2.2.1, A2.2.2, B1 or B2 (names must match sublineages.labels / parents)
+#   kind       nuc for nucleotide mutations. Other rows (protein name, e.g. HMPV-pseudotyping_G) are
+#              read but not used to classify
+#   type       unique | homoplasies | reversionsToRoot
+#                unique            only on this clade's defining branch
+#                homoplasies       on the defining branch and elsewhere in the tree
+#                reversionsToRoot  restores the root state; NOT used to classify (also listed
+#                                  under homoplasies is fine)
+#   mutations  comma-separated <from><position><to>, e.g. C831G
+#
+# NUMBERING. Positions are columns of the dataset's ungapped codon alignment, i.e. positions in the CDS
+# of the dataset's reference sequence (1 = the A of ATG). Which reference depends on how you number G:
+#   * ONE table for all G sequences -> dataset HMPV_G, reference genes.HMPV_G.reference_accession (NC_039199).
+#     Caution: stripping the alignment to that reference removes columns where other sequences have
+#     insertions, so G sites inside insertions cannot be addressed.
+#   * ONE TABLE PER LINEAGE -> datasets HMPV_G_A and HMPV_G_B, each numbered against that lineage's
+#     reference (genes.HMPV_G.lineage_overrides in config.yml: PV796988 for A, OL794466 for B).
+#     Each table then lists only that lineage's clades (A1, A2.1, A2.2, A2.2.1, A2.2.2 / B1, B2).
+# The workflow checks that the numbering is not shifted (the 'from' bases are compared with the reference).
+#
+# Replace the example rows below with your own. Each clade needs several sites, because convergent
+# (homoplasy) mutations can occur in other clades too, and sites near the ends may be missing in
+# partial sequences.
+clade	kind	type	mutations
+# A1	nuc	unique	
+# A1	nuc	homoplasies	
+# A2.1	nuc	homoplasies	
+# A2.2	nuc	unique	
+# A2.2	nuc	homoplasies	
+# A2.2.1	nuc	homoplasies	
+# A2.2.2	nuc	homoplasies	
+# B1	nuc	unique	
+# B1	nuc	homoplasies	
+# B2	nuc	unique	
+# B2	nuc	homoplasies	

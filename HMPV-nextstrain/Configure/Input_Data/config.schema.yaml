@@ -33,6 +33,36 @@ properties:
           additionalProperties: false
     required: [enabled, min_margin, min_overlap, definitions]
     additionalProperties: false
+  sublineages:
+    type: object
+    properties:
+      enabled: {type: boolean}
+      labels:
+        type: array
+        items: {type: string, minLength: 1}
+        minItems: 1
+      parents:
+        type: object
+        additionalProperties: {type: string}
+      gene_priority:
+        type: array
+        items: {type: string}
+        minItems: 1
+      min_score: {type: number, exclusiveMinimum: 0, maximum: 1}
+      min_margin: {type: number, minimum: 0, maximum: 1}
+      min_coverage: {type: number, exclusiveMinimum: 0, maximum: 1}
+      datasets:
+        type: object
+        minProperties: 1
+        additionalProperties:
+          type: object
+          properties:
+            mutations: {type: string, minLength: 1}
+            reference_accession: {type: string, pattern: "^[A-Z]{1,2}_?[0-9]+$"}
+          required: [mutations, reference_accession]
+          additionalProperties: false
+    required: [enabled, labels, gene_priority, min_score, min_margin, min_coverage, datasets]
+    additionalProperties: false
   trait_columns:
     type: array
     items: {type: string, minLength: 1}

@@ -32,6 +32,13 @@ def _check_config(cfg):
     for key, path in cfg["auspice"].items():
         if not os.path.exists(path):
             problems.append(f"auspice.{key} file not found: {path}")
+    sub = cfg.get("sublineages", {})
+    if sub.get("enabled"):
+        if not cfg["lineages"]["enabled"]:
+            problems.append("sublineages.enabled needs lineages.enabled (labels are restricted to the sequence's lineage)")
+        unknown = [g for g in sub["gene_priority"] if g not in cfg["genes"]]
+        if unknown:
+            problems.append(f"sublineages.gene_priority names unknown gene(s): {unknown}")
     if cfg["lineages"]["enabled"] and len(cfg["lineages"]["definitions"]) < 2:
         problems.append("lineages.definitions needs at least two lineages when lineages.enabled is true")
     if problems:
@@ -77,6 +84,31 @@ def _add_lineage_datasets(cfg):
     return list(created)
 
 
+def _check_sublineages(cfg):
+    """Checks that need the lineage datasets (HMPV_G_A, ...) to exist, so they run after expansion."""
+    sub = cfg.get("sublineages", {})
+    if not sub.get("enabled"):
+        return
+    problems = []
+    for dataset, entry in sub["datasets"].items():
+        if dataset not in cfg["genes"]:
+            problems.append(f"sublineages.datasets: '{dataset}' is not a gene or lineage dataset "
+                            f"(known: {', '.join(cfg['genes'])})")
+            continue
+        if entry["reference_accession"] != cfg["genes"][dataset]["reference_accession"]:
+            problems.append(f"sublineages.datasets.{dataset}: the table is numbered against "
+                            f"{entry['reference_accession']} but the dataset's reference is "
+                            f"{cfg['genes'][dataset]['reference_accession']}; the positions would be shifted")
+        if not os.path.exists(entry["mutations"]):
+            problems.append(f"sublineages.datasets.{dataset}: mutation table not found: {entry['mutations']}")
+    lineages = list(cfg["lineages"]["definitions"])
+    stray = [l for l in sub["labels"] if not any(l.startswith(n) for n in lineages)]
+    if stray:
+        problems.append(f"sublineages.labels {stray} do not start with a lineage name ({', '.join(lineages)})")
+    if problems:
+        raise WorkflowError("Invalid configuration:\n  " + "\n  ".join(problems))
+
+
 # Runs once, on the first include. Later includes of this file reuse the expanded config.
 if not config.get("_expanded"):
     # Fail at start-up, with a clear message, on a mistyped or missing config key
@@ -84,6 +116,7 @@ if not config.get("_expanded"):
     _check_config(config)
     config["_base_genes"] = list(config["genes"])
     config["_lineage_datasets"] = _add_lineage_datasets(config) if config["lineages"]["enabled"] else []
+    _check_sublineages(config)
     config["_expanded"] = True
 
 # Single source of truth for the dataset list. GENES holds the genes of config.yml AND, when
@@ -147,23 +180,66 @@ def clock_rate_arg(wildcards):
     return "" if rate is None else f"--clock-rate {rate}"
 
 
-def _lineage_colored(wildcards):
-    """The combined (base-gene) trees are coloured by lineage; lineage datasets are single-lineage."""
-    return LINEAGES_ENABLED and wildcards.gene in BASE_GENES
+# ---- Label columns (lineage, sub_lineage) shown as Auspice colorings -------------------------------
+# A dataset gets a copy of its metadata, a colors file and an Auspice config with the label columns that
+# apply to it: the combined (base-gene) trees get `lineage` (when lineages.enabled) and `sub_lineage`
+# (when sublineages.enabled); lineage datasets, which hold one lineage only, get `sub_lineage`.
+# Datasets with no label columns keep using the plain files.
+SUBLINEAGES_ENABLED = bool(config.get("sublineages", {}).get("enabled"))
+SUBLINEAGE_LABELS = list(config.get("sublineages", {}).get("labels", []))
+LABEL_TITLES = {"lineage": "Lineage", "sub_lineage": "Sub-lineage"}
+LABEL_SOURCES = {"lineage": "Results/lineage_assignments.tsv", "sub_lineage": "Results/sublineage_assignments.tsv"}
+
+
+def label_columns(gene):
+    columns = []
+    if LINEAGES_ENABLED and gene in BASE_GENES:
+        columns.append("lineage")
+    if SUBLINEAGES_ENABLED:
+        columns.append("sub_lineage")
+    return columns
+
+
+LABELED_DATASETS = [g for g in GENES if label_columns(g)]
+LABELED_REGEX = _alternatives(LABELED_DATASETS)
+
+
+def label_assignment_files(wildcards):
+    return [LABEL_SOURCES[c] for c in label_columns(wildcards.gene)]
+
+
+def label_add_args(wildcards):
+    columns = label_columns(wildcards.gene)
+    parts = [f"--add {c} {LABEL_SOURCES[c]} {c}" for c in columns]
+    if "sub_lineage" in columns:        # an accession no table classifies is reported as 'unclassified'
+        parts.append("--unclassified-label sub_lineage=unclassified")
+    return " ".join(parts)
+
+
+def label_color_args(wildcards):
+    values = {"lineage": LINEAGES, "sub_lineage": SUBLINEAGE_LABELS}
+    columns = label_columns(wildcards.gene)
+    parts = [f"--label {c} {' '.join(values[c])}" for c in columns]
+    if "sub_lineage" in columns:
+        parts.append("--grey sub_lineage unclassified")
+    return " ".join(parts)
+
+
+def label_coloring_args(wildcards):
+    return " ".join(f"--coloring {c} {LABEL_TITLES[c]}" for c in label_columns(wildcards.gene))
 
 
 def export_metadata(wildcards):
-    """Metadata given to `augur export`: the copy with a lineage column for the combined trees."""
-    return (f"Results/{wildcards.gene}/metadata_lineage.tsv" if _lineage_colored(wildcards)
+    """Metadata given to `augur export`: the copy with the label columns where there are any."""
+    return (f"Results/{wildcards.gene}/metadata_labels.tsv" if label_columns(wildcards.gene)
             else f"Results/{wildcards.gene}/metadata.tsv")
 
 
 def export_colors(wildcards):
-    return (f"Results/{wildcards.gene}/Trees/colors_with_lineage.tsv" if _lineage_colored(wildcards)
+    return (f"Results/{wildcards.gene}/Trees/colors_with_labels.tsv" if label_columns(wildcards.gene)
             else f"Results/{wildcards.gene}/Trees/colors.tsv")
 
 
 def export_auspice_config(wildcards):
-    """Auspice config for `augur export`: for the combined trees, a copy with a lineage coloring added."""
-    return ("Results/auspice_config_lineage.json" if _lineage_colored(wildcards)
+    return (f"Results/{wildcards.gene}/auspice_config_labels.json" if label_columns(wildcards.gene)
             else config["auspice"]["config"])

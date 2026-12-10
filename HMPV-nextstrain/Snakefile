@@ -21,6 +21,8 @@ include: "Rules/download_and_process_accessions.smk"
 include: "Rules/extract_ORFs.smk"
 include: "Rules/align_sequences.smk"
 include: "Rules/lineages.smk"
+include: "Rules/sublineages.smk"
+include: "Rules/labels.smk"
 include: "Rules/augur_processing.smk"
 # include: "Rules/calculate_sequence_variation.smk"
 
@@ -40,6 +42,8 @@ rule all:
         expand("Results/{gene}/Alignments/protein_ungapped.fasta", gene=GENES),
         # Lineage (A/B) assignment of every sequence
         ["Results/lineage_assignments.tsv"] if config["lineages"]["enabled"] else [],
+        # Sub-lineage (B1, B2, A2.2.1, ...) labels
+        ["Results/sublineage_assignments.tsv"] if config.get("sublineages", {}).get("enabled") else [],
         # Auspice
         expand("auspice/{gene}.json", gene=GENES),
         # # Natural variation
