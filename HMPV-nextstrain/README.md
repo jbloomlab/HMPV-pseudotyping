@@ -15,16 +15,16 @@ The pipeline can be run automatically using [snakemake](https://snakemake.readth
 To run these steps, first build the [conda](https://docs.conda.io/) environment, which installs the necessary programs. First install conda. Then build the environment.
 
 ```
-conda env create -f environment.yml
+conda env create -f Conda_Envs/environment.yml
 ```
 
 Then activate the conda environment with:
 
 ```
-conda activate nextstrain_analysis
+conda activate hmpv_workflow
 ```
 
-and then run the pipeline on a computing cluster with [slurm](https://slurm.schedmd.com/documentation.html), which uses the configuration specified in [cluster.yml](cluster.yml):
+and then run the pipeline on a computing cluster with [slurm](https://slurm.schedmd.com/documentation.html).
 
 ```
 sbatch run_snakemake_cluster.bash

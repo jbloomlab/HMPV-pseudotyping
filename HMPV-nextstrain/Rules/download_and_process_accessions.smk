@@ -2,22 +2,11 @@
 # Downloads every accession ONCE into a single GenBank file, then extracts the
 # CDS and metadata for each gene from that file.
 
-# Author:
-# Caleb Carr
-
 import os
-import re
 import shlex
 
 FETCH_GENBANK = os.path.join(workflow.basedir, "Scripts", "fetch_genbank.py")
 GENBANK_RECORDS = "Results/Downloads/genbank_records.gb.gz"
-
-
-def required_accessions(wildcards):
-    """Reference + outgroup accessions that must be extracted for this gene."""
-    gene = config["genes"][wildcards.gene]
-    outgroup_accession = re.sub(r"_(\d{4}|XXXX)-.*$", "", gene["outgroup"])
-    return " ".join(dict.fromkeys([gene["reference_accession"], outgroup_accession]))
 
 
 rule download_genbank:
@@ -95,9 +84,11 @@ rule create_new_references:
     """
     input:
         reference = gene_cfg("reference_genbank"),
+        codon_sequences = "Results/{gene}/ORF_sequences/codon.fasta",
         script = os.path.join(workflow.basedir, "Scripts", "newreference.py"),
     params:
         gene_label = gene_cfg("reference_gene_label"),
+        reference_accession = gene_cfg("reference_accession"),
     output:
         new_reference = "Results/{gene}/{gene}_reference.gb",
     conda:
@@ -109,4 +100,6 @@ rule create_new_references:
         "--reference {input.reference} "
         "--output-genbank {output.new_reference} "
         "--new-name {wildcards.gene} "
-        "--gene {params.gene_label} &> {log}"
+        "--gene {params.gene_label} "
+        "--codon-fasta {input.codon_sequences} "
+        "--reference-accession {params.reference_accession} &> {log}"

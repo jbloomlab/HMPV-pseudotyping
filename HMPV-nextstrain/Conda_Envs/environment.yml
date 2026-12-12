@@ -12,5 +12,5 @@ channels:
 
 dependencies:
   - python=3.12
-  - snakemake=9.27.1        # keep in step with snakemake-minimal in envs/python_scripts.yml
-  - graphviz                # `snakemake --rulegraph | dot -Tpdf > dag.pdf`
+  - snakemake=9.27.1        
+  - graphviz               

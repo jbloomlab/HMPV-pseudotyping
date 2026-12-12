@@ -1,6 +1,5 @@
 # Description:
-# Helpers shared by all rule files. Every rule file starts with
-#     include: "common.smk"
+# Helpers shared by all rule files.
 # so nothing depends on the order of the include: lines in the Snakefile.
 # Including this file more than once is harmless.
 
@@ -165,13 +164,6 @@ SCRIPTS_DIR = os.path.join(workflow.basedir, "Scripts")
 
 def script_path(name):
     return os.path.join(SCRIPTS_DIR, name)
-
-
-def ungapped_alignment(kind):
-    """Path of the ungapped codon/protein alignment the tree is built from: the cd-hit
-    reduced one when reduce_alignment.enabled is true, otherwise the full alignment."""
-    suffix = "_reduced" if config["reduce_alignment"]["enabled"] else ""
-    return f"Results/{{gene}}/Alignments/{kind}_ungapped{suffix}.fasta"      # {{gene}} stays a wildcard
 
 
 def clock_rate_arg(wildcards):

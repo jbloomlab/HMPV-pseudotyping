@@ -2,20 +2,17 @@
 # Main snakemake file that contains the rules, the output files, and
 # configures the order of rule execution.
 
-# Author:
-# Caleb Carr
 
 # Imports
 import os
 from snakemake.utils import min_version
-min_version("7.25.4")
+min_version("9.27.1")
 
 # Initialize config file global variable
 configfile: "Configure/config.yml"
 
 
-# Rules included from Rules/ directory. Each rule file includes common.smk
-# itself (GENES, gene_cfg(), wildcard constraints), so the order here is free.
+# Rules included from Rules/ directory.
 include: "Rules/common.smk"
 include: "Rules/download_and_process_accessions.smk"
 include: "Rules/extract_ORFs.smk"
@@ -24,7 +21,6 @@ include: "Rules/lineages.smk"
 include: "Rules/sublineages.smk"
 include: "Rules/labels.smk"
 include: "Rules/augur_processing.smk"
-# include: "Rules/calculate_sequence_variation.smk"
 
 # Output files
 rule all:
@@ -46,8 +42,6 @@ rule all:
         ["Results/sublineage_assignments.tsv"] if config.get("sublineages", {}).get("enabled") else [],
         # Auspice
         expand("auspice/{gene}.json", gene=GENES),
-        # # Natural variation
-        # expand("Results/{gene}/Alignments/{gene}_natural_variation.csv", gene=GENES)
 
 
 # Make DAG of rule execution

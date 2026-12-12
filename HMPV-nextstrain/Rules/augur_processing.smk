@@ -1,9 +1,6 @@
 # Description:
 # Processes sequences using Augur
 
-# Author:
-# Caleb Carr
-
 
 rule validate_metadata:
     """
@@ -112,6 +109,7 @@ rule refine_tree_sequences:
     params:
         keep_ids = gene_cfg("keep_ids"),
         seed = config["seed"],
+        clock_rate = clock_rate_arg,
     output:
         tree = "Results/{gene}/Trees/tree.nwk",
         tree_nodes = "Results/{gene}/Trees/tree_branch_lengths.json",
@@ -142,6 +140,7 @@ rule refine_tree_sequences:
         "--keep-root "
         "--date-inference marginal "
         "--keep-ids {params.keep_ids} "
+        "{params.clock_rate} "
         "--seed $(( {params.seed} + {resources.seed_offset} )) "
         "--verbosity 2 &> {log}"
 

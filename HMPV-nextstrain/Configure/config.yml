@@ -209,7 +209,3 @@ genes:
         reference_accession: PV796988
       B:
         reference_accession: OL794466
-    orf_min_size: 600                 # 600 nt = 200 aa
-    keep_ids: Configure/Input_Data/G_keep_ids.txt
-    auspice_title: Diversity of human metapneumovirus receptor binding protein (G)
-    auspice_description: Configure/Input_Data/G_description.md

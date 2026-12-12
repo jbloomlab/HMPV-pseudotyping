@@ -295,17 +295,41 @@ def cmd_download(args):
 
 # ── Stage 2: extract ──────────────────────────────────────────────────────────
 
+MONTHS = {name: n for n, name in enumerate(
+    ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"), start=1)}
+MISSING_DATE_WORDS = {"missing", "not collected", "not applicable", "not available", "unknown", "na", "n/a"}
+
+
+def _iso_date(year, month=None, day=None):
+    """YYYY[-MM[-DD]] with XX for the missing parts, or None if the date does not exist."""
+    try:
+        datetime(int(year), int(month or 1), int(day or 1))
+    except ValueError:
+        return None
+    if day:
+        return f"{int(year):04d}-{int(month):02d}-{int(day):02d}"
+    if month:
+        return f"{int(year):04d}-{int(month):02d}-XX"
+    return f"{int(year):04d}-XX-XX"
+
+
 def standardize_collection_date(raw):
-    """Normalise a GenBank collection_date to YYYY-MM-DD with XX for unknown parts."""
+    """Normalise a GenBank collection_date to YYYY-MM-DD with XX for unknown parts.
+
+    Accepts YYYY, YYYY-MM, YYYY-MM-DD (optionally followed by a time, e.g. 2020-01-05T10:00),
+    DD-Mon-YYYY and Mon-YYYY. Month names are matched against a fixed English list, so the
+    result does not depend on the system locale. Anything else (ranges such as 2019/2020,
+    impossible dates, free text) returns XXXX-XX-XX; cmd_extract counts and reports those.
+    """
     if not raw or not raw.strip():
         return "XXXX-XX-XX"
     s = raw.strip()
-    for fmt, out_fmt in (("%Y-%m-%d", "%Y-%m-%d"), ("%Y-%m", "%Y-%m-XX"), ("%Y", "%Y-XX-XX"),
-                         ("%d-%b-%Y", "%Y-%m-%d"), ("%b-%Y", "%Y-%m-XX")):
-        try:
-            return datetime.strptime(s, fmt).strftime(out_fmt)
-        except ValueError:
-            pass
+    m = re.fullmatch(r"(\d{4})(?:-(\d{1,2})(?:-(\d{1,2}))?)?(?:T.*)?", s)
+    if m:
+        return _iso_date(*m.groups()) or "XXXX-XX-XX"
+    m = re.fullmatch(r"(?:(\d{1,2})-)?([A-Za-z]{3})-(\d{4})", s)
+    if m and m.group(2).lower() in MONTHS:
+        return _iso_date(m.group(3), MONTHS[m.group(2).lower()], m.group(1)) or "XXXX-XX-XX"
     return "XXXX-XX-XX"
 
 
@@ -336,7 +360,7 @@ def load_country_regions(path):
 def source_qualifiers(record):
     """Qualifiers of the first 'source' feature (single values, '?' if absent)."""
     out = {"isolate": "?", "host": "?", "db_xref": "?", "geo_loc_name": "?",
-           "collection_date": "XXXX-XX-XX"}
+           "collection_date": "XXXX-XX-XX", "collection_date_raw": ""}
     for feature in record.features:
         if feature.type == "source":
             q = feature.qualifiers
@@ -346,7 +370,8 @@ def source_qualifiers(record):
             geo = q.get("geo_loc_name", q.get("country", []))
             out["geo_loc_name"] = geo[0] if geo else "?"
             dates = q.get("collection_date", [])
-            out["collection_date"] = standardize_collection_date(dates[0] if dates else "")
+            out["collection_date_raw"] = dates[0] if dates else ""
+            out["collection_date"] = standardize_collection_date(out["collection_date_raw"])
             break
     return out
 
@@ -408,6 +433,7 @@ def cmd_extract(args):
     status_counts = Counter()
     unmatched_labels = Counter()
     unmapped_countries = Counter()
+    unparsed_dates = Counter()
     seen_strains = set()
     extracted_includes = set()
 
@@ -517,6 +543,11 @@ def cmd_extract(args):
             if country_regions and row["region"] == "?" and country != "?":
                 unmapped_countries[country] += 1
 
+            raw_date = src["collection_date_raw"].strip()
+            if (raw_date and src["collection_date"] == "XXXX-XX-XX"
+                    and raw_date.lower() not in MISSING_DATE_WORDS):
+                unparsed_dates[raw_date] += 1
+
             row["filter_status"] = "pass"
             meta_writer.writerow(row)
             write_fasta_record(fasta_fh, strain, seq)
@@ -537,6 +568,12 @@ def cmd_extract(args):
         print("\nCountries without a region (add to the country-regions TSV):")
         for c, n in unmapped_countries.most_common():
             print(f"  {n:6d}  {c}")
+    if unparsed_dates:
+        print(f"\nCollection dates that could not be parsed and were set to XXXX-XX-XX "
+              f"({sum(unparsed_dates.values())} passing records; add the format to "
+              "standardize_collection_date if these should be kept):")
+        for d, n in unparsed_dates.most_common(15):
+            print(f"  {n:6d}  {d}")
 
     missing_required = include - extracted_includes
     if missing_required:

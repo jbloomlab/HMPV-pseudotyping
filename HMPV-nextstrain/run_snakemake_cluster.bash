@@ -1,4 +1,6 @@
 #!/bin/bash
+#SBATCH --cpus-per-task=16
+#SBATCH --mem=32G
 
 # Description:
 # bash script to run snakemake pipeline on cluster
@@ -17,12 +19,10 @@ echo "Running snakemake..."
 
 # Run the main analysis on `slurm` cluster
 snakemake \
-    -j 1 \
-    --cores 16 \
+    --cores "${SLURM_CPUS_PER_TASK:-16}" \
     --use-conda \
     --conda-frontend conda \
     --latency-wait 60 \
-    --rerun-triggers mtime \
     --restart-times 2
 
 # Signal that snakemake has complete

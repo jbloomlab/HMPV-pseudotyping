@@ -2,8 +2,6 @@
 # Translates the extracted CDS sequences and validates them (replaces the
 # getorf / header-editing / ORF-verification rules).
 
-# Author:
-# Caleb Carr
 
 import os
 

@@ -1,8 +1,6 @@
 # Description:
 # Aligns fasta sequences
 
-# Author:
-# Caleb Carr
 
 rule align_protein_sequences:
     """

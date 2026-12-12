@@ -1,5 +1,4 @@
 # OPTIONAL, not used by any rule: interactive exploration and future
-# de-duplication (cd-hit). Kept from the old combined environment.yml.
 name: hmpv_analysis
 channels:
   - conda-forge
