@@ -10,6 +10,6 @@ Study led by Caleb Carr and Jesse Bloom.
 ## Nextstrain visualizations of HMPV glycoprotein trees
 
 HMPV F: 
-- [F all](https://nextstrain.org/community/jbloomlab/HMPV-pseudotyping/F_AandB)
+- [F all](https://nextstrain.org/community/jbloomlab/HMPV-pseudotyping/F/AandB)
 - [F A lineage](https://nextstrain.org/community/jbloomlab/HMPV-pseudotyping/F/A)
 - [F B lineage](https://nextstrain.org/community/jbloomlab/HMPV-pseudotyping/F/B)
