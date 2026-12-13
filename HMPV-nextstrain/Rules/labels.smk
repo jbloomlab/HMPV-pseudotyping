@@ -1,18 +1,35 @@
 # Description:
-# Adds label columns (lineage, sub_lineage) to the Auspice export, so trees can be coloured by them.
+# Adds label columns (lineage, sub_lineage, included_in_study) to the Auspice export, so trees can be coloured by them.
 # Which columns a dataset gets is decided in common.smk (label_columns). The metadata, colors and
 # Auspice config used for the tree itself are not touched, so trees and dating are not affected.
 
 
+rule write_included_in_study:
+    """
+    This rule writes the dataset's included_in_study accessions from config.yml (unversioned, one
+    per line), so that editing the list re-runs the label columns and the Auspice export.
+    """
+    output:
+        accessions = "Results/{gene}/included_in_study.txt",
+    wildcard_constraints:
+        gene = STUDY_REGEX,
+    params:
+        accessions = lambda wildcards: study_accessions(wildcards.gene),
+    run:
+        with open(output.accessions, "w") as fh:
+            fh.write("\n".join(params.accessions) + "\n")
+
+
 rule add_label_columns:
     """
-    This rule writes a copy of a dataset's metadata with its label columns (lineage and/or
-    sub_lineage). The original metadata file is left untouched, so tree building and dating are
+    This rule writes a copy of a dataset's metadata with its label columns (lineage, sub_lineage
+    and/or included_in_study). The original metadata file is left untouched, so tree building and dating are
     unaffected; only the Auspice export reads the copy.
     """
     input:
         metadata = "Results/{gene}/metadata.tsv",
         assignments = label_assignment_files,
+        study_list = study_list_file,
         script = script_path("add_label_columns.py"),
     output:
         metadata = "Results/{gene}/metadata_labels.tsv",

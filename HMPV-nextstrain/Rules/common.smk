@@ -4,6 +4,7 @@
 import copy
 import os
 import re
+import shlex
 
 from snakemake.exceptions import WorkflowError
 from snakemake.utils import validate
@@ -177,8 +178,23 @@ def clock_rate_arg(wildcards):
 # Datasets with no label columns keep using the plain files.
 SUBLINEAGES_ENABLED = bool(config.get("sublineages", {}).get("enabled"))
 SUBLINEAGE_LABELS = list(config.get("sublineages", {}).get("labels", []))
-LABEL_TITLES = {"lineage": "Lineage", "sub_lineage": "Sub-lineage"}
+LABEL_TITLES = {"lineage": "Lineage", "sub_lineage": "Sub-lineage", "included_in_study": "Included in study"}
+# Label columns that come from an assignment table (included_in_study comes from a list in config.yml)
 LABEL_SOURCES = {"lineage": "Results/lineage_assignments.tsv", "sub_lineage": "Results/sublineage_assignments.tsv"}
+
+
+def study_accessions(gene):
+    """The dataset's included_in_study accessions, unversioned and without duplicates."""
+    listed = config["genes"][gene].get("included_in_study") or []
+    return list(dict.fromkeys(re.sub(r"\.\d+$", "", a.strip()) for a in listed))
+
+
+STUDY_DATASETS = [g for g in GENES if study_accessions(g)]
+STUDY_REGEX = _alternatives(STUDY_DATASETS)
+
+
+def study_list_file(wildcards):
+    return [f"Results/{wildcards.gene}/included_in_study.txt"] if study_accessions(wildcards.gene) else []
 
 
 def label_columns(gene):
@@ -187,6 +203,8 @@ def label_columns(gene):
         columns.append("lineage")
     if SUBLINEAGES_ENABLED:
         columns.append("sub_lineage")
+    if study_accessions(gene):
+        columns.append("included_in_study")
     return columns
 
 
@@ -195,28 +213,32 @@ LABELED_REGEX = _alternatives(LABELED_DATASETS)
 
 
 def label_assignment_files(wildcards):
-    return [LABEL_SOURCES[c] for c in label_columns(wildcards.gene)]
+    return [LABEL_SOURCES[c] for c in label_columns(wildcards.gene) if c in LABEL_SOURCES]
 
 
 def label_add_args(wildcards):
     columns = label_columns(wildcards.gene)
-    parts = [f"--add {c} {LABEL_SOURCES[c]} {c}" for c in columns]
+    parts = [f"--add {c} {LABEL_SOURCES[c]} {c}" for c in columns if c in LABEL_SOURCES]
     if "sub_lineage" in columns:        # an accession no table classifies is reported as 'unclassified'
         parts.append("--unclassified-label sub_lineage=unclassified")
+    if "included_in_study" in columns:
+        parts.append(f"--flag included_in_study Results/{wildcards.gene}/included_in_study.txt")
     return " ".join(parts)
 
 
 def label_color_args(wildcards):
-    values = {"lineage": LINEAGES, "sub_lineage": SUBLINEAGE_LABELS}
+    values = {"lineage": LINEAGES, "sub_lineage": SUBLINEAGE_LABELS, "included_in_study": ["Yes"]}
     columns = label_columns(wildcards.gene)
     parts = [f"--label {c} {' '.join(values[c])}" for c in columns]
     if "sub_lineage" in columns:
         parts.append("--grey sub_lineage unclassified")
+    if "included_in_study" in columns:
+        parts.append("--grey included_in_study No")
     return " ".join(parts)
 
 
 def label_coloring_args(wildcards):
-    return " ".join(f"--coloring {c} {LABEL_TITLES[c]}" for c in label_columns(wildcards.gene))
+    return " ".join(f"--coloring {c} {shlex.quote(LABEL_TITLES[c])}" for c in label_columns(wildcards.gene))
 
 
 def export_metadata(wildcards):
