@@ -35,8 +35,7 @@ mafft_threads: 1
 # HMPV lineages A and B. Every sequence is assigned to a lineage by its identity to the anchor
 # sequences below (all genes are used together; the most decisive gene wins). Then
 #   * the combined trees get a "Lineage" colouring, and
-#   * a separate dataset is built for every gene and lineage (HMPV_F_A, HMPV_F_B, HMPV_G_A,
-#     HMPV_G_B) with its own alignment, tree and Auspice file.
+#   * a separate dataset is built for every gene and lineage with its own alignment, tree and Auspice file.
 # A lineage dataset uses the lineage's reference (the first anchor unless a gene overrides it,
 # see lineage_overrides below) and, as outgroup, the reference of the next lineage.
 # Set enabled: false for the combined trees only.
@@ -60,8 +59,8 @@ lineages:
 #     can label the F sequence of the same genome, and sequences with only F use F's table.
 #   * `datasets`: one entry per alignment that has a mutation table. The positions are numbered
 #     against `reference_accession`, which must be the dataset's own reference (the workflow
-#     stops if it is not). A dataset is a gene (HMPV_F, numbered against genes.HMPV_F.reference_accession)
-#     or a lineage dataset (HMPV_G_A, HMPV_G_B, numbered against that lineage's reference).
+#     stops if it is not). A dataset is a gene (*_F, numbered against genes.*_F.reference_accession)
+#     or a lineage dataset (*_G_A, *_G_B, numbered against that lineage's reference).
 #   * Scores: share of a clade's sites that carry its allele (sites with gaps or N are not counted).
 sublineages:
   enabled: true
@@ -199,7 +198,7 @@ genes:
     keep_ids: Configure/Input_Data/G_keep_ids.txt
     auspice_title: Diversity of human metapneumovirus receptor binding protein (G)
     auspice_description: Configure/Input_Data/G_description.md
-    # Settings that differ for a lineage dataset (HMPV_G_A, HMPV_G_B). G varies a lot in length,
+    # Settings that differ for a lineage dataset (*_G_A, *_G_B). G varies a lot in length,
     # and stripping the alignment to the reference discards every column the reference lacks.
     # In a test on 294 sequences the lineage references below lose 4% (A) and 6% (B) of the
     # alignment columns, against 21% and 9% for the anchors. Other keys allowed here:

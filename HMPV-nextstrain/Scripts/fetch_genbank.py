@@ -257,25 +257,24 @@ def cmd_download(args):
     print(f"{len(todo)} accession(s) still to download")
 
     got = set(have)
-    if True:
-        for pass_number in (1, 2):
-            if pass_number == 2:
-                todo = [a for a in todo if a not in got]
-                if not todo:
-                    break
-                print(f"Second pass for {len(todo)} accession(s) missing after pass 1")
-            batch_size = args.batch_size if pass_number == 1 else 20
-            for start in range(0, len(todo), batch_size):
-                batch = [a for a in todo[start:start + batch_size] if a not in got]
-                if not batch:
-                    continue
-                print(f"  pass {pass_number}: {start + 1}-"
-                      f"{min(start + batch_size, len(todo))} of {len(todo)}")
-                for text, records in fetch_with_bisect(batch, delay):
-                    # Open/close per batch: each batch becomes its own complete gzip member
-                    with open_text(partial, "a") as sink:
-                        sink.write(text if text.endswith("\n") else text + "\n")
-                    got |= covered_by(records)
+    for pass_number in (1, 2):
+        if pass_number == 2:
+            todo = [a for a in todo if a not in got]
+            if not todo:
+                break
+            print(f"Second pass for {len(todo)} accession(s) missing after pass 1")
+        batch_size = args.batch_size if pass_number == 1 else 20
+        for start in range(0, len(todo), batch_size):
+            batch = [a for a in todo[start:start + batch_size] if a not in got]
+            if not batch:
+                continue
+            print(f"  pass {pass_number}: {start + 1}-"
+                  f"{min(start + batch_size, len(todo))} of {len(todo)}")
+            for text, records in fetch_with_bisect(batch, delay):
+                # Open/close per batch: each batch becomes its own complete gzip member
+                with open_text(partial, "a") as sink:
+                    sink.write(text if text.endswith("\n") else text + "\n")
+                got |= covered_by(records)
 
     missing = [a for a in accessions if a not in got]
     missing_path = out.with_name(out.name + ".missing.txt")
@@ -434,6 +433,7 @@ def cmd_extract(args):
     unmatched_labels = Counter()
     unmapped_countries = Counter()
     unparsed_dates = Counter()
+    multi_match = {}          # accession -> the CDS features that matched more than once
     seen_strains = set()
     extracted_includes = set()
 
@@ -494,8 +494,21 @@ def cmd_extract(args):
                 reject("fail:no_cds_match", labels)
                 continue
             if len(matches) > 1:
-                reject(f"fail:multiple_cds_match({len(matches)})", labels)
-                continue
+                # The same CDS annotated twice (e.g. /gene and /product on separate features)
+                # gives identical sequences: keep one. Different sequences are ambiguous: reject.
+                extracted = set()
+                for f, _, _ in matches:
+                    try:
+                        extracted.add(str(f.extract(record.seq)).upper())
+                    except Exception:
+                        extracted.add(None)
+                if len(extracted) == 1 and None not in extracted:
+                    matches = matches[:1]
+                else:
+                    multi_match[acc] = [f"{q}={v} ({int(f.location.start) + 1}..{int(f.location.end)})"
+                                        for f, q, v in matches]
+                    reject(f"fail:multiple_cds_match({len(matches)})", labels)
+                    continue
 
             feature, qualifier, value = matches[0]
             try:
@@ -574,6 +587,12 @@ def cmd_extract(args):
               "standardize_collection_date if these should be kept):")
         for d, n in unparsed_dates.most_common(15):
             print(f"  {n:6d}  {d}")
+    if multi_match:
+        print(f"\n{len(multi_match)} record(s) rejected because several CDS features with DIFFERENT "
+              "sequences matched the gene (see rejected TSV; first 15 shown). If one of them is the "
+              "right one, narrow the gene_names or exclude the others:")
+        for acc, found in list(multi_match.items())[:15]:
+            print(f"  {acc}: " + "; ".join(found))
 
     missing_required = include - extracted_includes
     if missing_required:

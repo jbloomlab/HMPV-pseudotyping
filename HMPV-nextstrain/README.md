@@ -10,7 +10,7 @@ To download the accessions, go to [NCBI Virus](https://www.ncbi.nlm.nih.gov/labs
 
 ## Snakemake Pipeline
 
-The pipeline can be run automatically using [snakemake](https://snakemake.readthedocs.io/) to run [Snakefile](Snakefile), which reads its configuration from [config.yaml](Configure/config.yml). The results of the automated steps are placed in [Results](Results/).
+The pipeline can be run automatically using [snakemake](https://snakemake.readthedocs.io/) to run [Snakefile](Snakefile), which reads its configuration from [config.yml](Configure/config.yml). The results of the automated steps are placed in [Results](Results/).
 
 To run these steps, first build the [conda](https://docs.conda.io/) environment, which installs the necessary programs. First install conda. Then build the environment.
 
@@ -32,7 +32,7 @@ sbatch run_snakemake_cluster.bash
 
 ## Organization of this repo
 
-- [`Configure`](Configure/): Contains the files needed to configure the pipeline including the [config.yaml](Configure/config.yml) and [Input_Data](Configure/Input_Data/) which contains list of accessions, reference genomes, and outgroup references. 
+- [`Configure`](Configure/): Contains the files needed to configure the pipeline including the [config.yml](Configure/config.yml) and [Input_Data](Configure/Input_Data/) which contains list of accessions, reference genomes, and outgroup references. 
 - [`Rules`](Rules/): Contains the snakemake rules used to run the pipeline.
 - [`Scripts`](Scripts/): Contains the custom [python](https://www.python.org/) scripts used for part of the analysis.
 - [`Results`](Results/): Contains the automatically generated results from the pipeline analysis.

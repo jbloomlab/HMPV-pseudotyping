@@ -1,7 +1,5 @@
 # Description:
 # Helpers shared by all rule files.
-# so nothing depends on the order of the include: lines in the Snakefile.
-# Including this file more than once is harmless.
 
 import copy
 import os
