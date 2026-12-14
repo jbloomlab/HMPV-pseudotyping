@@ -178,6 +178,11 @@ genes:
       - PZ317206
       - KC562244
       - AY297749
+      # New sequences to potentially add
+      - EU857560
+      - KC403976
+      - EU857606
+      - PV218091
     # CDS /gene or /product labels to extract. Matching is EXACT after ignoring
     # case and treating '-', '_' and spaces as the same, so "fusion-protein" ==
     # "Fusion protein". Single letters are safe now (no substring matching).
